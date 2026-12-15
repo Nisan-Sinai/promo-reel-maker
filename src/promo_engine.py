@@ -10,12 +10,13 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
-VERSION = "5.0.0"
+VERSION = "5.0.1"
 SEED_SALT = "3.0.0"  # frozen: keeps random choices stable across engine versions
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 SR = 48000
 # Leave headroom for transients after AAC encoding at the delivery sample rate.
-MASTER_AUDIO_FILTER = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.75:level=0:latency=1"
+# ffmpeg 5.1 cannot negotiate the channel layout into alimiter when -ar is also set.
+MASTER_AUDIO_FILTER = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=sample_fmts=dbl:channel_layouts=stereo,alimiter=limit=0.75:level=0:latency=1"
 RAQM = features.check("raqm")
 if not RAQM:
     try:

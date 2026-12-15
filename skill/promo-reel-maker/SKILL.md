@@ -21,6 +21,8 @@ Version 4.1 adds generated narration: write a line for a scene (`"say"`) and the
 
 Version 5.0.0 adds four switchable directions and a layered 3D stage. Use a camera arc to show how parts overlap, an exploded view to explain an assembly, a breakout to bring a cutout beyond a frame, or a tunnel to travel through successive layers. A web gallery can now play a screen recording inside its moving device and on the pop-out at the same time.
 
+Version 5.0.1 fixes the final audio step on older ffmpeg builds (5.x, e.g. Debian 12), where every render stopped at the end with a channel-layout error.
+
 ## 0. Setup (once per session)
 
 1. Extract the engine and the web renderer from this SKILL.md (no retyping). The skill's base directory is given when the skill loads; if not, find it with `find / -name SKILL.md -path "*promo-reel-maker*" 2>/dev/null | head -1`.
@@ -533,12 +535,13 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, features
 
-VERSION = "5.0.0"
+VERSION = "5.0.1"
 SEED_SALT = "3.0.0"  # frozen: keeps random choices stable across engine versions
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 SR = 48000
 # Leave headroom for transients after AAC encoding at the delivery sample rate.
-MASTER_AUDIO_FILTER = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,alimiter=limit=0.75:level=0:latency=1"
+# ffmpeg 5.1 cannot negotiate the channel layout into alimiter when -ar is also set.
+MASTER_AUDIO_FILTER = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,aformat=sample_fmts=dbl:channel_layouts=stereo,alimiter=limit=0.75:level=0:latency=1"
 RAQM = features.check("raqm")
 if not RAQM:
     try:
